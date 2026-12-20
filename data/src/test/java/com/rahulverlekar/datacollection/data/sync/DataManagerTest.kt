@@ -1,5 +1,6 @@
 package com.rahulverlekar.datacollection.data.sync
 
+import com.rahulverlekar.datacollection.data.network.LocalDemoApi
 import com.rahulverlekar.datacollection.data.network.NetworkApi
 import com.rahulverlekar.datacollection.data.network.UploadResponse
 import com.rahulverlekar.datacollection.domain.model.Outcome
@@ -34,6 +35,17 @@ class DataManagerTest {
         }
     }
     private fun manager(api: NetworkApi) = DataManager(store, api) { online }
+
+    @Test fun demoWaitsForConnectivityThenAcknowledgesLocally() = runTest {
+        val sync = manager(LocalDemoApi)
+        online = false
+        assertTrue(sync.sync(listOf("one")) { _, _ -> }.interrupted)
+        assertEquals(0, rows.getValue("one").syncAttempts)
+        online = true
+        assertEquals(SyncResult(1, 0, false), sync.sync(listOf("one")) { _, _ -> })
+        assertEquals(SyncStatus.SYNCED, rows.getValue("one").syncStatus)
+        assertEquals(1, rows.getValue("one").syncAttempts)
+    }
 
     @Test fun timeoutRetriesOnceAndSyncedRowsAreSkipped() = runTest {
         var calls = 0

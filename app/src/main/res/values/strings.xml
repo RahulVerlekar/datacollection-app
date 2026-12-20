@@ -37,7 +37,8 @@
         <item quantity="one">%1$d submission pending sync</item>
         <item quantity="other">%1$d submissions pending sync</item>
     </plurals>
-    <string name="sync_setup">Saved locally. Configure WEBHOOK_URL to upload.</string>
+    <string name="demo_name">Data Collection Demo</string>
+    <string name="demo_synced">Synced · Local demo</string>
     <string name="sync_interrupted">Connection lost. Remaining submissions are pending.</string>
     <string name="sync_failed">Sync failed. Tap the submission to retry.</string>
     <string name="sync_failed_short">Sync failed · Tap to retry</string>

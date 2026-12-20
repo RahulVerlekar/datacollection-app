@@ -6,7 +6,6 @@ import com.rahulverlekar.datacollection.sync.SyncNotice
 
 fun SyncNotice.message(context: Context): String = with(context) {
     when (this@message) {
-        SyncNotice.Unconfigured -> getString(R.string.sync_setup)
         SyncNotice.Offline -> getString(R.string.sync_interrupted)
         SyncNotice.Failed -> getString(R.string.sync_failed)
         is SyncNotice.Finished -> when {

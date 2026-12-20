@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.rahulverlekar.datacollection.BuildConfig
 import com.rahulverlekar.datacollection.R
 import com.rahulverlekar.datacollection.domain.model.Outcome
 import com.rahulverlekar.datacollection.domain.model.SyncStatus
@@ -44,7 +45,7 @@ fun SubmissionCard(row: SubmissionRow, onFailure: () -> Unit = {}) {
                 val status = when (row.status) {
                     SyncStatus.PENDING -> R.string.pending
                     SyncStatus.SYNCING -> R.string.syncing
-                    SyncStatus.SYNCED -> R.string.synced
+                    SyncStatus.SYNCED -> if (BuildConfig.WEBHOOK_URL.isBlank()) R.string.demo_synced else R.string.synced
                 }
                 Text(
                     stringResource(if (failed) R.string.sync_failed_short else status),

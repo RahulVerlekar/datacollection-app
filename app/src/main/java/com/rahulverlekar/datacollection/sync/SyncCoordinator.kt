@@ -2,7 +2,6 @@ package com.rahulverlekar.datacollection.sync
 
 import android.content.Context
 import androidx.work.*
-import com.rahulverlekar.datacollection.BuildConfig
 import com.rahulverlekar.datacollection.data.connectivity.AndroidConnectivityObserver
 import com.rahulverlekar.datacollection.data.sync.DataManager
 import com.rahulverlekar.datacollection.di.ApplicationScope
@@ -35,10 +34,6 @@ class SyncCoordinator @Inject constructor(
                 if (!automatic) updates.send(SyncNotice.Offline)
                 return@launch
             }
-            if (BuildConfig.WEBHOOK_URL.isBlank()) {
-                updates.send(SyncNotice.Unconfigured)
-                return@launch
-            }
             val requestId = UUID.randomUUID()
             try {
                 if (id == null) {
@@ -68,11 +63,6 @@ class SyncCoordinator @Inject constructor(
     internal suspend fun execute(request: UUID, id: String?, automatic: Boolean) = withContext(io) {
         val batch = if (id == null) snapshot(request) else null
         try {
-            if (BuildConfig.WEBHOOK_URL.isBlank()) {
-                updates.send(SyncNotice.Unconfigured)
-                batch?.delete()
-                return@withContext
-            }
             val ids = batch?.readLines() ?: listOf(requireNotNull(id))
             val result = manager.sync(ids) { done, total ->
                 current.value = UploadProgress(done, if (batch == null) null else total)

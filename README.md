@@ -12,17 +12,23 @@ Each submission has a stable UUID. Only the device creation path assigns a secon
 
 The camera writes to temporary cache. Saving converts the capture to an app-private JPEG at quality 80, with a maximum long edge of 1280 pixels. Room stores the relative file path.
 
-## Run locally
+## Run the demo
 
 Use JDK 17, Android SDK 35, and a connected device or running emulator on API 23 or higher. Set ANDROID_HOME or configure the SDK in local.properties.
 
 ```sh
-./gradlew :app:installDebug && adb shell am start -n com.rahulverlekar.datacollection/.MainActivity
+./gradlew :app:installDebug && adb shell am start -n com.rahulverlekar.datacollection.demo/com.rahulverlekar.datacollection.MainActivity
 ```
 
-### Configure the mock endpoint
+Without a webhook URL, **Data Collection Demo** uses a local stub. Offline submissions still wait for confirmation after reconnection. Successful demo uploads show **Synced · Local demo**. No data leaves the device. The demo uses its own app ID and database so it cannot mark real submissions as synced.
 
-Before building, add `WEBHOOK_URL=https://webhook.site/<your-unique-id>` to the untracked `local.properties` file, then rebuild. Without the URL the app saves offline and keeps submissions pending. Use synthetic data only. Webhook.site captures requests and the endpoint can be extracted from a configured APK. Keep that APK private.
+### Optional webhook
+
+To test HTTP delivery, add `WEBHOOK_URL=https://webhook.site/<your-unique-id>` to the untracked `local.properties` file and rebuild. Use synthetic data only. Webhook.site captures requests and the endpoint can be extracted from a configured APK. Keep that APK private. A configured endpoint that fails follows the normal retry policy. It never falls back to simulated success.
+
+```sh
+./gradlew :app:installDebug && adb shell am start -n com.rahulverlekar.datacollection/.MainActivity
+```
 
 The Retrofit client posts a JSON part named `submission` and an optional JPEG named `photo`. The submission UUID is also sent as `Idempotency-Key`. Local IDs, filesystem paths and sync metadata stay on the device. A 2xx response maps to the original ID. Webhook.site has no deduplication guarantee, so a lost response can produce duplicate captures.
 

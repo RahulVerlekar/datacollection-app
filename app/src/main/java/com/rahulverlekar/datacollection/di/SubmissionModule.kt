@@ -3,6 +3,8 @@ package com.rahulverlekar.datacollection.di
 import android.content.Context
 import com.rahulverlekar.datacollection.BuildConfig
 import com.rahulverlekar.datacollection.data.connectivity.AndroidConnectivityObserver
+import com.rahulverlekar.datacollection.data.network.LocalDemoApi
+import com.rahulverlekar.datacollection.data.network.NetworkApi
 import com.rahulverlekar.datacollection.data.network.WebhookApi
 import com.rahulverlekar.datacollection.data.repository.RoomSubmissionRepository
 import com.rahulverlekar.datacollection.data.submissionRepository
@@ -49,11 +51,17 @@ object SubmissionModule {
 
     @Provides
     @Singleton
+    fun networkApi(@ApplicationContext context: Context): NetworkApi =
+        if (BuildConfig.WEBHOOK_URL.isBlank()) LocalDemoApi
+        else WebhookApi(BuildConfig.WEBHOOK_URL, context.filesDir)
+
+    @Provides
+    @Singleton
     fun dataManager(
-        @ApplicationContext context: Context,
+        api: NetworkApi,
         repository: RoomSubmissionRepository,
         connectivity: AndroidConnectivityObserver
-    ) = DataManager(repository, WebhookApi(BuildConfig.WEBHOOK_URL, context.filesDir), connectivity::isOnline)
+    ) = DataManager(repository, api, connectivity::isOnline)
 
     @Provides
     fun saveSubmission(repository: SubmissionRepository, sync: SyncCoordinator) =
