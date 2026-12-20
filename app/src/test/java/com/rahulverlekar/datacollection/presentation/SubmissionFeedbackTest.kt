@@ -1,6 +1,10 @@
 package com.rahulverlekar.datacollection.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.rahulverlekar.datacollection.domain.model.Outcome
+import com.rahulverlekar.datacollection.domain.model.Submission
+import com.rahulverlekar.datacollection.domain.repository.SubmissionRepository
+import com.rahulverlekar.datacollection.domain.usecase.SaveSubmissionUseCase
 import com.rahulverlekar.datacollection.presentation.components.UiState
 import com.rahulverlekar.datacollection.presentation.form.*
 import com.rahulverlekar.datacollection.presentation.submissions.*
@@ -22,7 +26,7 @@ class SubmissionFeedbackTest {
 
     @Test
     fun invalidDraftShowsErrorsUntilCorrected() {
-        val form = SubmissionFormViewModel(InMemorySubmissions(), SavedStateHandle())
+        val form = SubmissionFormViewModel(SaveSubmissionUseCase(FakeSubmissionRepository()), SavedStateHandle())
         form.onIntent(FormIntent.Save)
         assertTrue(form.state.value.shopError)
         assertTrue(form.state.value.outcomeError)
@@ -36,13 +40,13 @@ class SubmissionFeedbackTest {
     @Test
     fun saveFailureRetainsDraftAndAllowsOneRetry() = runTest {
         var attempts = 0
-        val store = object : SubmissionStore {
-            override fun observe(start: Long, endExclusive: Long) = emptyFlow<List<SubmissionRow>>()
-            override suspend fun add(row: SubmissionRow) {
+        val repository = object : SubmissionRepository {
+            override fun observe(start: Long, endExclusive: Long) = emptyFlow<List<Submission>>()
+            override suspend fun insert(submission: Submission, captureUri: String?) {
                 if (++attempts == 1) throw IOException()
             }
         }
-        val form = SubmissionFormViewModel(store, SavedStateHandle())
+        val form = SubmissionFormViewModel(SaveSubmissionUseCase(repository), SavedStateHandle())
         form.onIntent(FormIntent.Shop("Market"))
         form.onIntent(FormIntent.SelectOutcome(Outcome.FollowUp))
         form.onIntent(FormIntent.Photo("content://shop"))
@@ -62,22 +66,23 @@ class SubmissionFeedbackTest {
 
     @Test
     fun retryReloadsOnlyTodaysRows() = runTest {
-        val today = SubmissionRow("Market", Outcome.Closed, "", null, System.currentTimeMillis())
+        val today = Submission("id", null, "Market", Outcome.Closed, null, "photos/shop.jpg", System.currentTimeMillis())
         var attempts = 0
-        val store = object : SubmissionStore {
+        val repository = object : SubmissionRepository {
             override fun observe(start: Long, endExclusive: Long) = flow {
                 if (++attempts == 1) throw IOException()
-                emit(listOf(today, today.copy(time = 0)).filter { it.time in start until endExclusive })
+                emit(listOf(today, today.copy(createdAt = 0)).filter { it.createdAt in start until endExclusive })
             }
-            override suspend fun add(row: SubmissionRow) = Unit
+            override suspend fun insert(submission: Submission, captureUri: String?) = Unit
         }
-        val list = SubmissionListViewModel(store)
+        val list = SubmissionListViewModel(repository)
         assertEquals(UiState.Loading, list.state.value.entries)
         runCurrent()
         assertEquals(UiState.Error, list.state.value.entries)
         list.onIntent(ListIntent.Retry)
         assertEquals(UiState.Loading, list.state.value.entries)
         runCurrent()
-        assertEquals(UiState.Success(listOf(today)), list.state.value.entries)
+        val expected = SubmissionRow("Market", Outcome.Closed, "", "photos/shop.jpg", today.createdAt)
+        assertEquals(UiState.Success(listOf(expected)), list.state.value.entries)
     }
 }

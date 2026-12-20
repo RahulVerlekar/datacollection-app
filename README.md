@@ -24,7 +24,7 @@ Run the JVM tests with `./gradlew :app:testDebugUnitTest`. With a device attache
 - `:domain` is pure Kotlin/JVM.
 - `:data` is an Android library depending on `:domain`.
 
-The activity owns the shared ViewModel. The host observes StateFlow while started and consumes navigation effects once. Each destination has its own ViewModel.
+The activity owns the shared ViewModel. The host observes StateFlow while started and consumes navigation effects once. Each destination has its own ViewModel. The form calls SaveSubmissionUseCase. The list observes SubmissionRepository and maps domain submissions to display rows.
 
 Use viewModelScope for screen work and LaunchedEffect for composition-bound work. The injected application scope is for process-local tasks that outlive a screen. Its supervisor isolates child failures. Handle expected errors at the call site and propagate cancellation.
 
@@ -32,4 +32,4 @@ Use viewModelScope for screen work and LaunchedEffect for composition-bound work
 
 In Android Studio, open the Compose previews under `presentation/components`, `presentation/form` and `presentation/submissions`. Routes collect lifecycle-aware state and effects. Screens accept state and callbacks so previews need no Hilt graph.
 
-Tap Save with an empty form to check validation. A successful save returns to the list and shows a snackbar. Use the saving and loading previews to inspect short-lived states. `SubmissionFeedbackTest` uses a failing store to verify retry and draft retention.
+Tap Save with an empty form to check validation. A successful save returns to the list and shows a snackbar. Use the saving and loading previews to inspect short-lived states. `SubmissionFeedbackTest` uses a failing repository to verify retry and draft retention.

@@ -1,4 +1,4 @@
-package com.rahulverlekar.datacollection.data
+package com.rahulverlekar.datacollection.data.storage
 
 import android.content.Context
 import android.graphics.Bitmap

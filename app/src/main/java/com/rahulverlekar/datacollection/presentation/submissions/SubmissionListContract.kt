@@ -1,6 +1,5 @@
 package com.rahulverlekar.datacollection.presentation.submissions
 
-import com.rahulverlekar.datacollection.presentation.SubmissionRow
 import com.rahulverlekar.datacollection.presentation.components.UiState
 
 data class ListState(

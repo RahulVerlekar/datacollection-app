@@ -3,8 +3,7 @@ package com.rahulverlekar.datacollection.presentation.form
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rahulverlekar.datacollection.presentation.SubmissionRow
-import com.rahulverlekar.datacollection.presentation.SubmissionStore
+import com.rahulverlekar.datacollection.domain.usecase.SaveSubmissionUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -16,7 +15,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class SubmissionFormViewModel @Inject constructor(
-    private val store: SubmissionStore,
+    private val saveSubmission: SaveSubmissionUseCase,
     private val saved: SavedStateHandle
 ) : ViewModel() {
     private val current = MutableStateFlow(
@@ -52,9 +51,7 @@ class SubmissionFormViewModel @Inject constructor(
         current.value = draft.copy(isSaving = true)
         viewModelScope.launch {
             try {
-                store.add(SubmissionRow(
-                    draft.shop.trim(), draft.outcome, draft.note.trim(), draft.photo, System.currentTimeMillis()
-                ))
+                saveSubmission(draft.shop, draft.outcome, draft.note, draft.photo, System.currentTimeMillis())
                 submitted = true
                 events.send(FormEffect.Saved)
             } catch (cancelled: CancellationException) {

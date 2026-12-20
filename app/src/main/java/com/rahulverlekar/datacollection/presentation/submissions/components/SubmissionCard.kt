@@ -7,27 +7,32 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.rahulverlekar.datacollection.R
+import com.rahulverlekar.datacollection.domain.model.Outcome
+import com.rahulverlekar.datacollection.domain.model.SyncStatus
+import com.rahulverlekar.datacollection.presentation.label
+import com.rahulverlekar.datacollection.presentation.submissions.SubmissionRow
+import java.io.File
 import java.text.DateFormat
 import java.util.Date
-import com.rahulverlekar.datacollection.domain.SyncStatus
-
-import androidx.compose.ui.tooling.preview.Preview
-import com.rahulverlekar.datacollection.presentation.Outcome
-import com.rahulverlekar.datacollection.presentation.label
-import com.rahulverlekar.datacollection.presentation.SubmissionRow
 
 @Composable
 fun SubmissionCard(row: SubmissionRow) {
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            row.photo?.let {
-                AsyncImage(it, stringResource(R.string.photo), Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop)
+            row.photoPath?.let { path ->
+                AsyncImage(
+                    model = File(LocalContext.current.filesDir, path),
+                    contentDescription = stringResource(R.string.photo),
+                    modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(row.shop, style = MaterialTheme.typography.titleMedium)

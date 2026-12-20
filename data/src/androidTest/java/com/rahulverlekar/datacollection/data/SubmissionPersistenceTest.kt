@@ -6,7 +6,12 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.rahulverlekar.datacollection.domain.*
+import com.rahulverlekar.datacollection.data.local.database.SubmissionDatabase
+import com.rahulverlekar.datacollection.data.repository.RoomSubmissionRepository
+import com.rahulverlekar.datacollection.domain.model.Outcome
+import com.rahulverlekar.datacollection.domain.model.Submission
+import com.rahulverlekar.datacollection.domain.model.SyncStatus
+import com.rahulverlekar.datacollection.domain.usecase.SaveSubmissionUseCase
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +38,7 @@ class SubmissionPersistenceTest {
         val bitmap = Bitmap.createBitmap(2400, 1200, Bitmap.Config.ARGB_8888)
         capture.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
-        SaveSubmission(repository())(" Shop ", Outcome.Successful, " ", Uri.fromFile(capture).toString(), 42)
+        SaveSubmissionUseCase(repository())(" Shop ", Outcome.Successful, " ", Uri.fromFile(capture).toString(), 42)
         capture.delete()
         val original = repository().observe(0, 100).first().single()
         db.close()
@@ -76,7 +81,7 @@ class SubmissionPersistenceTest {
     @Test fun corruptCaptureDoesNotSavePartialRecord() = runBlocking {
         val capture = File.createTempFile("empty", ".jpg", context.cacheDir)
         try {
-            SaveSubmission(repository())("Market", Outcome.Closed, "", Uri.fromFile(capture).toString(), 5)
+            SaveSubmissionUseCase(repository())("Market", Outcome.Closed, "", Uri.fromFile(capture).toString(), 5)
             fail("Invalid capture should fail")
         } catch (_: java.io.IOException) {
             assertTrue(repository().observe(0, 10).first().isEmpty())

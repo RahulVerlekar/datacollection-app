@@ -2,7 +2,7 @@ package com.rahulverlekar.datacollection.presentation.submissions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rahulverlekar.datacollection.presentation.SubmissionStore
+import com.rahulverlekar.datacollection.domain.repository.SubmissionRepository
 import com.rahulverlekar.datacollection.presentation.components.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
@@ -13,7 +13,9 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SubmissionListViewModel @Inject constructor(private val store: SubmissionStore) : ViewModel() {
+class SubmissionListViewModel @Inject constructor(
+    private val repository: SubmissionRepository
+) : ViewModel() {
     private val current = MutableStateFlow(ListState())
     val state = current.asStateFlow()
     private val events = Channel<ListEffect>(Channel.BUFFERED)
@@ -42,7 +44,8 @@ class SubmissionListViewModel @Inject constructor(private val store: SubmissionS
         observedDay = start
         current.value = ListState(now)
         observation = viewModelScope.launch {
-            store.observe(start, end)
+            repository.observe(start, end)
+                .map { entries -> entries.map { it.toRow() } }
                 .catch { current.value = ListState(now, UiState.Error) }
                 .collect { current.value = ListState(now, UiState.Success(it)) }
         }

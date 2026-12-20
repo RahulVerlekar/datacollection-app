@@ -1,10 +1,13 @@
-package com.rahulverlekar.datacollection.data
+package com.rahulverlekar.datacollection.data.repository
 
 import android.content.Context
 import android.net.Uri
-import androidx.room.Room
-import com.rahulverlekar.datacollection.domain.Submission
-import com.rahulverlekar.datacollection.domain.SubmissionRepository
+import com.rahulverlekar.datacollection.data.local.dao.SubmissionDao
+import com.rahulverlekar.datacollection.data.mapper.toDomain
+import com.rahulverlekar.datacollection.data.mapper.toEntity
+import com.rahulverlekar.datacollection.data.storage.PhotoStorage
+import com.rahulverlekar.datacollection.domain.model.Submission
+import com.rahulverlekar.datacollection.domain.repository.SubmissionRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.map
@@ -41,10 +44,4 @@ internal class RoomSubmissionRepository(
             Unit
         }
     }
-}
-
-fun submissionRepository(context: Context, io: CoroutineDispatcher): SubmissionRepository {
-    val app = context.applicationContext
-    val db = Room.databaseBuilder(app, SubmissionDatabase::class.java, "submissions.db").build()
-    return RoomSubmissionRepository(db.submissions(), app, io)
 }
