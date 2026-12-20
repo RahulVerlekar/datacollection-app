@@ -1,0 +1,19 @@
+# Android Studio and Gradle
+.idea/
+*.iml
+.gradle/
+.kotlin/
+**/build/
+local.properties
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Signing and local configuration
+*.jks
+*.keystore
+keystore.properties
+.env
+
+# macOS
+.DS_Store
