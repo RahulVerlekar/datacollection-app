@@ -37,7 +37,7 @@ class SubmissionFeedbackTest {
     fun saveFailureRetainsDraftAndAllowsOneRetry() = runTest {
         var attempts = 0
         val store = object : SubmissionStore {
-            override val items = emptyFlow<List<SubmissionRow>>()
+            override fun observe(start: Long, endExclusive: Long) = emptyFlow<List<SubmissionRow>>()
             override suspend fun add(row: SubmissionRow) {
                 if (++attempts == 1) throw IOException()
             }
@@ -65,9 +65,9 @@ class SubmissionFeedbackTest {
         val today = SubmissionRow("Market", Outcome.Closed, "", null, System.currentTimeMillis())
         var attempts = 0
         val store = object : SubmissionStore {
-            override val items = flow {
+            override fun observe(start: Long, endExclusive: Long) = flow {
                 if (++attempts == 1) throw IOException()
-                emit(listOf(today, today.copy(time = 0)))
+                emit(listOf(today, today.copy(time = 0)).filter { it.time in start until endExclusive })
             }
             override suspend fun add(row: SubmissionRow) = Unit
         }

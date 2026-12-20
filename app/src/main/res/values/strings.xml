@@ -26,4 +26,7 @@
     <string name="load_failed">Couldn’t load submissions</string>
     <string name="retry">Retry</string>
     <string name="saving">Saving…</string>
+    <string name="pending">Pending</string>
+    <string name="syncing">Syncing</string>
+    <string name="synced">Synced</string>
 </resources>

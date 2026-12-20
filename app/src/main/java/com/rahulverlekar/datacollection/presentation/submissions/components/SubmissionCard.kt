@@ -14,9 +14,11 @@ import coil.compose.AsyncImage
 import com.rahulverlekar.datacollection.R
 import java.text.DateFormat
 import java.util.Date
+import com.rahulverlekar.datacollection.domain.SyncStatus
 
 import androidx.compose.ui.tooling.preview.Preview
 import com.rahulverlekar.datacollection.presentation.Outcome
+import com.rahulverlekar.datacollection.presentation.label
 import com.rahulverlekar.datacollection.presentation.SubmissionRow
 
 @Composable
@@ -31,6 +33,12 @@ fun SubmissionCard(row: SubmissionRow) {
                 Text(row.shop, style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(row.outcome.label), color = MaterialTheme.colorScheme.primary)
                 if (row.note.isNotEmpty()) Text(row.note, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                val status = when (row.status) {
+                    SyncStatus.PENDING -> R.string.pending
+                    SyncStatus.SYNCING -> R.string.syncing
+                    SyncStatus.SYNCED -> R.string.synced
+                }
+                Text(stringResource(status), style = MaterialTheme.typography.labelMedium)
                 Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(row.time)),
                     style = MaterialTheme.typography.bodySmall)
             }
