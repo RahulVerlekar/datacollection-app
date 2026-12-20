@@ -1,6 +1,8 @@
 package com.rahulverlekar.datacollection.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.rahulverlekar.datacollection.domain.model.Outcome
+import com.rahulverlekar.datacollection.domain.usecase.SaveSubmissionUseCase
 import com.rahulverlekar.datacollection.presentation.form.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,15 +16,15 @@ import org.junit.Test
 class SubmissionFormViewModelTest {
     @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
     @After fun tearDown() { Dispatchers.resetMain() }
-    private val store = InMemorySubmissions()
-    private val form = SubmissionFormViewModel(store, SavedStateHandle())
+    private val repository = FakeSubmissionRepository()
+    private val form = SubmissionFormViewModel(SaveSubmissionUseCase(repository), SavedStateHandle())
 
     @Test
     fun blankShopIsRejected() {
         form.onIntent(FormIntent.Shop("  "))
         form.onIntent(FormIntent.SelectOutcome(Outcome.Closed))
         form.onIntent(FormIntent.Save)
-        assertTrue(store.items.value.isEmpty())
+        assertTrue(repository.items.value.isEmpty())
     }
 
     @Test
@@ -33,11 +35,11 @@ class SubmissionFormViewModelTest {
         form.onIntent(FormIntent.Photo("first"))
         form.onIntent(FormIntent.Photo("second"))
         repeat(2) { form.onIntent(FormIntent.Save) }
-        val entry = store.items.value.single()
-        assertEquals("Market", entry.shop)
+        val entry = repository.items.value.single()
+        assertEquals("Market", entry.shopName)
         assertEquals(Outcome.Closed, entry.outcome)
         assertEquals("Call Monday", entry.note)
-        assertEquals("second", entry.photo)
+        assertEquals("second", repository.lastCapture)
     }
 
     @Test
@@ -47,14 +49,14 @@ class SubmissionFormViewModelTest {
         form.onIntent(FormIntent.Photo("first"))
         form.onIntent(FormIntent.Photo(null))
         form.onIntent(FormIntent.Save)
-        assertNull(store.items.value.single().photo)
-        assertEquals("", store.items.value.single().note)
+        assertNull(repository.lastCapture)
+        assertNull(repository.items.value.single().note)
     }
 
     @Test
     fun outcomeMustBeSelectedExplicitly() {
         form.onIntent(FormIntent.Shop("Market"))
         form.onIntent(FormIntent.Save)
-        assertTrue(store.items.value.isEmpty())
+        assertTrue(repository.items.value.isEmpty())
     }
 }

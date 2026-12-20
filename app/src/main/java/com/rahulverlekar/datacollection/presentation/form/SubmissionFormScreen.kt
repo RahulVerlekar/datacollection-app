@@ -13,7 +13,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahulverlekar.datacollection.R
-import com.rahulverlekar.datacollection.presentation.Outcome
+import com.rahulverlekar.datacollection.domain.model.Outcome
+import com.rahulverlekar.datacollection.presentation.label
 import com.rahulverlekar.datacollection.presentation.components.*
 
 @Composable

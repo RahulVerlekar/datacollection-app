@@ -1,6 +1,6 @@
 package com.rahulverlekar.datacollection.presentation.form
 
-import com.rahulverlekar.datacollection.presentation.Outcome
+import com.rahulverlekar.datacollection.domain.model.Outcome
 
 data class FormState(
     val shop: String = "",

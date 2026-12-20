@@ -2,8 +2,7 @@ package com.rahulverlekar.datacollection.presentation.submissions
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rahulverlekar.datacollection.presentation.SubmissionRow
-import com.rahulverlekar.datacollection.presentation.SubmissionStore
+import com.rahulverlekar.datacollection.domain.repository.SubmissionRepository
 import com.rahulverlekar.datacollection.presentation.components.UiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Calendar
@@ -14,13 +13,15 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class SubmissionListViewModel @Inject constructor(private val store: SubmissionStore) : ViewModel() {
+class SubmissionListViewModel @Inject constructor(
+    private val repository: SubmissionRepository
+) : ViewModel() {
     private val current = MutableStateFlow(ListState())
     val state = current.asStateFlow()
     private val events = Channel<ListEffect>(Channel.BUFFERED)
     val effects = events.receiveAsFlow()
     private var observation: Job? = null
-    private var rows: List<SubmissionRow> = emptyList()
+    private var observedDay: Long? = null
 
     init { observe() }
 
@@ -28,26 +29,26 @@ class SubmissionListViewModel @Inject constructor(private val store: SubmissionS
         when (intent) {
             ListIntent.Add -> events.trySend(ListEffect.OpenForm)
             ListIntent.Retry -> observe()
-            ListIntent.RefreshDate -> if (current.value.entries is UiState.Success) showToday()
+            ListIntent.RefreshDate -> if (observedDay != startOfDay(System.currentTimeMillis())) observe()
         }
     }
 
     private fun observe() {
         observation?.cancel()
-        current.value = ListState()
-        observation = viewModelScope.launch {
-            store.items.catch { current.value = ListState(entries = UiState.Error) }
-                .collect {
-                    rows = it
-                    showToday()
-                }
-        }
-    }
-
-    private fun showToday() {
         val now = System.currentTimeMillis()
         val start = startOfDay(now)
-        current.value = ListState(now, UiState.Success(rows.filter { it.time in start..now }))
+        val end = Calendar.getInstance().apply {
+            timeInMillis = start
+            add(Calendar.DAY_OF_MONTH, 1)
+        }.timeInMillis
+        observedDay = start
+        current.value = ListState(now)
+        observation = viewModelScope.launch {
+            repository.observe(start, end)
+                .map { entries -> entries.map { it.toRow() } }
+                .catch { current.value = ListState(now, UiState.Error) }
+                .collect { current.value = ListState(now, UiState.Success(it)) }
+        }
     }
 }
 
