@@ -3,4 +3,20 @@
     <string name="submissions">Submissions</string>
     <string name="new_submission">New submission</string>
     <string name="back">Back</string>
+    <string name="empty_title">No submissions today</string>
+    <string name="empty_hint">Add your first shop to get started.</string>
+    <string name="shop">Shop name</string>
+    <string name="note">Note (optional)</string>
+    <string name="photo">Shop front</string>
+    <string name="take_photo">Take photo (optional)</string>
+    <string name="retake">Retake</string>
+    <string name="remove">Remove</string>
+    <string name="save">Save submission</string>
+    <string name="camera_error">Couldn’t capture a photo. Try again or save without one.</string>
+    <string name="outcome">Outcome</string>
+    <string name="successful">Successful</string>
+    <string name="follow_up">Follow-up required</string>
+    <string name="closed">Shop closed</string>
+    <string name="unavailable">Owner unavailable</string>
+    <string name="declined">Declined</string>
 </resources>
