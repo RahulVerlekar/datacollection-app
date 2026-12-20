@@ -15,7 +15,7 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun SubmissionHeader(date: Long, count: Int?) {
+fun SubmissionHeader(date: Long, count: Int?, pending: Int = 0, onPending: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     Column {
         Text(DateFormat.getDateInstance(DateFormat.FULL).format(Date(date)), color = colors.primary)
@@ -25,6 +25,7 @@ fun SubmissionHeader(date: Long, count: Int?) {
                 Text(count.toString(), Modifier.background(colors.primaryContainer, RoundedCornerShape(20.dp))
                     .padding(horizontal = 14.dp, vertical = 4.dp), color = colors.onPrimaryContainer)
             }
+            SyncActionButton(pending, onPending)
         }
     }
 }
@@ -32,5 +33,5 @@ fun SubmissionHeader(date: Long, count: Int?) {
 @Preview(showBackground = true)
 @Composable
 private fun HeaderPreview() {
-    MaterialTheme { SubmissionHeader(0, 3) }
+    MaterialTheme { SubmissionHeader(0, 3, 5) }
 }

@@ -76,6 +76,7 @@ class SubmissionPersistenceTest {
         listOf(row, newer, row.copy(id = "past", createdAt = 9), row.copy(id = "next", createdAt = 20))
             .forEach { repo.insert(it, null) }
         assertEquals(listOf(newer, row), repo.observe(10, 20).first())
+        assertEquals(3, repo.observePendingCount().first())
     }
 
     @Test fun corruptCaptureDoesNotSavePartialRecord() = runBlocking {

@@ -1,8 +1,10 @@
 # Data Collection
 
-Phase 3 shows today’s submissions. Choose **New submission**, enter a shop name, select an outcome, optionally add a note and a shop-front photo, then save. You can retake or remove the photo before saving.
+Phase 4 shows today’s submissions. Choose **New submission**, enter a shop name, select an outcome, optionally add a note and a shop-front photo, then save. You can retake or remove the photo before saving.
 
-Submissions persist in Room. The list shows the current local day, newest first. Older records remain stored. All new entries are pending until the sync phase.
+Submissions persist in Room. The list shows the current local day, newest first. Older records remain stored. A red badge counts pending submissions across all days. Tap it to review the count. A validated connection returning after an outage opens the inline confirmation on the list. Starting online does not prompt. **Later** hides the confirmation until another reconnect or a tap on the badge.
+
+**Sync now** currently displays an availability message and leaves submissions pending. Uploads and live progress are scheduled for Phase 5. Preview single and batch progress in `SyncProgress.kt`.
 
 Each submission has a stable UUID. Only the device creation path assigns a second UUID, `localId`. Records originating elsewhere keep a null local ID. Room stores the attempt count, latest error, last attempt time and successful sync time.
 
