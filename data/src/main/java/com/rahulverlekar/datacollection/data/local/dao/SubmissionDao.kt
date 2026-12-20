@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 internal interface SubmissionDao {
+    @Query("SELECT COUNT(*) FROM submissions WHERE syncStatus = 'PENDING'")
+    fun observePendingCount(): Flow<Int>
+
     @Insert
     suspend fun insert(row: SubmissionEntity)
 

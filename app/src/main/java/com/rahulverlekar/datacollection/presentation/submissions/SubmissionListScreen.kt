@@ -18,12 +18,20 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.rahulverlekar.datacollection.R
+import com.rahulverlekar.datacollection.domain.connectivity.NetworkStatus
+import com.rahulverlekar.datacollection.presentation.SharedIntent
+import com.rahulverlekar.datacollection.presentation.SharedState
 import com.rahulverlekar.datacollection.presentation.components.*
 import com.rahulverlekar.datacollection.presentation.submissions.components.*
 import kotlinx.coroutines.delay
 
 @Composable
-fun SubmissionListRoute(model: SubmissionListViewModel = hiltViewModel(), onAdd: () -> Unit) {
+fun SubmissionListRoute(
+    shared: SharedState,
+    onSharedIntent: (SharedIntent) -> Unit,
+    model: SubmissionListViewModel = hiltViewModel(),
+    onAdd: () -> Unit
+) {
     val state by model.state.collectAsStateWithLifecycle()
     CollectEffects(model.effects) { if (it == ListEffect.OpenForm) onAdd() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -35,15 +43,31 @@ fun SubmissionListRoute(model: SubmissionListViewModel = hiltViewModel(), onAdd:
             }
         }
     }
-    SubmissionListScreen(state, model::onIntent)
+    SubmissionListScreen(state, shared, onSharedIntent, model::onIntent)
 }
 
 @Composable
-fun SubmissionListScreen(state: ListState, onIntent: (ListIntent) -> Unit) {
+fun SubmissionListScreen(
+    state: ListState,
+    shared: SharedState = SharedState(),
+    onSharedIntent: (SharedIntent) -> Unit = {},
+    onIntent: (ListIntent) -> Unit
+) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(28.dp))
-            SubmissionHeader(state.date, (state.entries as? UiState.Success)?.data?.size)
+            val pending = shared.pendingCount ?: 0
+            SubmissionHeader(state.date, (state.entries as? UiState.Success)?.data?.size, pending) {
+                onSharedIntent(SharedIntent.ShowPending)
+            }
+            if (shared.showConfirmation) {
+                SyncConfirmationBanner(
+                    count = pending,
+                    online = shared.network == NetworkStatus.ONLINE,
+                    onLater = { onSharedIntent(SharedIntent.Later) },
+                    onSync = { onSharedIntent(SharedIntent.SyncNow) }
+                )
+            }
             when (val entries = state.entries) {
                 UiState.Loading -> LoadingIndicator()
                 UiState.Error -> ErrorState(stringResource(R.string.load_failed)) { onIntent(ListIntent.Retry) }

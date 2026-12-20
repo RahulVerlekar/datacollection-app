@@ -41,6 +41,7 @@ class SubmissionFeedbackTest {
     fun saveFailureRetainsDraftAndAllowsOneRetry() = runTest {
         var attempts = 0
         val repository = object : SubmissionRepository {
+            override fun observePendingCount() = flowOf(0)
             override fun observe(start: Long, endExclusive: Long) = emptyFlow<List<Submission>>()
             override suspend fun insert(submission: Submission, captureUri: String?) {
                 if (++attempts == 1) throw IOException()
@@ -69,6 +70,7 @@ class SubmissionFeedbackTest {
         val today = Submission("id", null, "Market", Outcome.Closed, null, "photos/shop.jpg", System.currentTimeMillis())
         var attempts = 0
         val repository = object : SubmissionRepository {
+            override fun observePendingCount() = flowOf(0)
             override fun observe(start: Long, endExclusive: Long) = flow {
                 if (++attempts == 1) throw IOException()
                 emit(listOf(today, today.copy(createdAt = 0)).filter { it.createdAt in start until endExclusive })

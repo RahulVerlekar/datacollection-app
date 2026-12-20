@@ -20,6 +20,8 @@ internal class RoomSubmissionRepository(
 ) : SubmissionRepository {
     private val photos = PhotoStorage(context)
 
+    override fun observePendingCount() = dao.observePendingCount()
+
     override fun observe(start: Long, endExclusive: Long) =
         dao.observe(start, endExclusive).map { rows -> rows.map { it.toDomain() } }
 

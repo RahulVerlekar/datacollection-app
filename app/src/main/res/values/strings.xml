@@ -29,4 +29,13 @@
     <string name="pending">Pending</string>
     <string name="syncing">Syncing</string>
     <string name="synced">Synced</string>
+    <string name="offline">Offline · Submissions are saved on this device</string>
+    <string name="sync_now">Sync now</string>
+    <string name="later">Later</string>
+    <string name="sync_unavailable">Uploads aren’t available yet. Submissions remain on this device.</string>
+    <string name="sync_progress">Syncing submissions · %1$d of %2$d</string>
+    <plurals name="pending_count">
+        <item quantity="one">%1$d submission pending sync</item>
+        <item quantity="other">%1$d submissions pending sync</item>
+    </plurals>
 </resources>
