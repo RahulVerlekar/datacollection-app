@@ -23,3 +23,9 @@ Run the JVM tests with `./gradlew :app:testDebugUnitTest`.
 The activity owns the shared ViewModel. The host observes StateFlow while started and consumes navigation effects once. Each destination has its own ViewModel.
 
 Use viewModelScope for screen work and LaunchedEffect for composition-bound work. The injected application scope is for process-local tasks that outlive a screen. Its supervisor isolates child failures. Handle expected errors at the call site and propagate cancellation.
+
+## Review the UI
+
+In Android Studio, open the Compose previews under `presentation/components`, `presentation/form` and `presentation/submissions`. Routes collect lifecycle-aware state and effects. Screens accept state and callbacks so previews need no Hilt graph.
+
+Tap Save with an empty form to check validation. A successful save returns to the list and shows a snackbar. The in-memory store completes immediately, so use the saving and loading previews for those states. `SubmissionFeedbackTest` uses a failing store to verify retry and draft retention.

@@ -1,10 +1,19 @@
 package com.rahulverlekar.datacollection.presentation
 
 import androidx.lifecycle.SavedStateHandle
+import com.rahulverlekar.datacollection.presentation.form.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.*
+import org.junit.Before
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SubmissionFormViewModelTest {
+    @Before fun setUp() { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+    @After fun tearDown() { Dispatchers.resetMain() }
     private val store = InMemorySubmissions()
     private val form = SubmissionFormViewModel(store, SavedStateHandle())
 
