@@ -32,10 +32,23 @@
     <string name="offline">Offline · Submissions are saved on this device</string>
     <string name="sync_now">Sync now</string>
     <string name="later">Later</string>
-    <string name="sync_unavailable">Uploads aren’t available yet. Submissions remain on this device.</string>
     <string name="sync_progress">Syncing submissions · %1$d of %2$d</string>
     <plurals name="pending_count">
         <item quantity="one">%1$d submission pending sync</item>
         <item quantity="other">%1$d submissions pending sync</item>
+    </plurals>
+    <string name="demo_name">Data Collection Demo</string>
+    <string name="demo_synced">Synced · Local demo</string>
+    <string name="sync_interrupted">Connection lost. Remaining submissions are pending.</string>
+    <string name="sync_failed">Sync failed. Tap the submission to retry.</string>
+    <string name="sync_failed_short">Sync failed · Tap to retry</string>
+    <string name="sync_summary">%1$d synced · %2$d failed</string>
+    <string name="sync_error_title">Sync failed</string>
+    <string name="sync_attempts">Attempts: %1$d</string>
+    <string name="sync_last_attempt">Last attempt: %1$s</string>
+    <string name="close">Close</string>
+    <plurals name="sync_success">
+        <item quantity="one">%1$d submission synced</item>
+        <item quantity="other">%1$d submissions synced</item>
     </plurals>
 </resources>

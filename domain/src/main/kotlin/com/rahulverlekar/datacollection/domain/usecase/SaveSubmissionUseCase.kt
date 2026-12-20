@@ -5,7 +5,10 @@ import com.rahulverlekar.datacollection.domain.model.Submission
 import com.rahulverlekar.datacollection.domain.repository.SubmissionRepository
 import java.util.UUID
 
-class SaveSubmissionUseCase(private val repository: SubmissionRepository) {
+class SaveSubmissionUseCase(
+    private val repository: SubmissionRepository,
+    private val onSaved: (String) -> Unit = {}
+) {
     suspend operator fun invoke(shop: String, outcome: Outcome, note: String, photo: String?, time: Long) {
         require(shop.isNotBlank())
         val submission = Submission(
@@ -18,5 +21,6 @@ class SaveSubmissionUseCase(private val repository: SubmissionRepository) {
             createdAt = time
         )
         repository.insert(submission, photo)
+        onSaved(submission.id)
     }
 }

@@ -10,7 +10,11 @@ data class SubmissionRow(
     val note: String,
     val photoPath: String?,
     val time: Long,
-    val status: SyncStatus = SyncStatus.PENDING
+    val status: SyncStatus = SyncStatus.PENDING,
+    val id: String = "",
+    val attempts: Int = 0,
+    val lastAttempt: Long? = null,
+    val error: String? = null
 )
 
 fun Submission.toRow() = SubmissionRow(
@@ -19,5 +23,9 @@ fun Submission.toRow() = SubmissionRow(
     note = note.orEmpty(),
     photoPath = photoPath,
     time = createdAt,
-    status = syncStatus
+    status = syncStatus,
+    id = id,
+    attempts = syncAttempts,
+    lastAttempt = lastSyncAttemptAt,
+    error = syncError
 )

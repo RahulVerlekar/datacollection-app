@@ -84,7 +84,7 @@ class SubmissionFeedbackTest {
         list.onIntent(ListIntent.Retry)
         assertEquals(UiState.Loading, list.state.value.entries)
         runCurrent()
-        val expected = SubmissionRow("Market", Outcome.Closed, "", "photos/shop.jpg", today.createdAt)
+        val expected = SubmissionRow("Market", Outcome.Closed, "", "photos/shop.jpg", today.createdAt, id = today.id)
         assertEquals(UiState.Success(listOf(expected)), list.state.value.entries)
     }
 }

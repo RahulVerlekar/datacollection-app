@@ -90,4 +90,35 @@ class SubmissionPersistenceTest {
             capture.delete()
         }
     }
+
+    @Test fun interruptedAndFailedUploadsCanResumeWithoutResendingSuccesses() = runBlocking {
+        val repo = repository()
+        val saved = mutableListOf<String>()
+        val save = SaveSubmissionUseCase(repo) { saved.add(it) }
+        save("Test", Outcome.Closed, "", null, 1)
+        save("Market", Outcome.Successful, "", null, 2)
+        val (first, second) = saved
+        repo.beginAttempt(first, 10)
+        repo.complete(first, 11)
+        repo.beginAttempt(second, 12)
+        db.close()
+        db = open()
+        val reopened = repository()
+        reopened.recoverInterrupted()
+        assertEquals(listOf(second), reopened.pendingIds())
+        assertNull(reopened.pending(first))
+        reopened.beginAttempt(second, 13)
+        reopened.fail(second, "HTTP 500")
+        val failed = requireNotNull(reopened.pending(second))
+        assertEquals(2, failed.syncAttempts)
+        assertEquals(13L, failed.lastSyncAttemptAt)
+        assertEquals("HTTP 500", failed.syncError)
+        reopened.beginAttempt(second, 14)
+        reopened.complete(second, 15)
+        val synced = reopened.observe(0, 3).first().first()
+        assertEquals(3, synced.syncAttempts)
+        assertNull(synced.syncError)
+        assertEquals(15L, synced.syncedAt)
+        assertEquals(0, reopened.observePendingCount().first())
+    }
 }

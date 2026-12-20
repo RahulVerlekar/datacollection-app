@@ -35,12 +35,15 @@ class AndroidConnectivityObserver(context: Context, scope: CoroutineScope) : Con
         trySend(Unit)
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.conflate().map {
-        val caps = manager.getNetworkCapabilities(manager.activeNetwork)
-        if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-        ) NetworkStatus.ONLINE else NetworkStatus.OFFLINE
+        if (isOnline()) NetworkStatus.ONLINE else NetworkStatus.OFFLINE
     }.distinctUntilChanged()
         .stateIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), NetworkStatus.UNKNOWN)
+
+    fun isOnline(): Boolean {
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
 
     override fun observe() = status
 }

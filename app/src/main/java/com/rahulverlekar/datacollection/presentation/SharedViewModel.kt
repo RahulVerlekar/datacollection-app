@@ -72,6 +72,9 @@ class SharedViewModel @Inject constructor(
                     (it.pendingCount ?: 0) > 0
                 ) it.copy(prompt = SyncPrompt.Visible) else it
             }
+            is SharedIntent.Retry -> if (state.value.network == NetworkStatus.ONLINE) {
+                effectChannel.trySend(SharedEffect.Retry(intent.id))
+            }
             SharedIntent.SyncNow -> {
                 if (state.value.network != NetworkStatus.ONLINE || !state.value.showConfirmation) return
                 mutableState.update { it.copy(prompt = SyncPrompt.Hidden) }
