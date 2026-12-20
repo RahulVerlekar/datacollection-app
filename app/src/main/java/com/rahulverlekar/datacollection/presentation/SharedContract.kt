@@ -21,11 +21,12 @@ sealed interface SharedIntent {
     data object ShowPending : SharedIntent
     data object Later : SharedIntent
     data object SyncNow : SharedIntent
-    // Phase 5 will dispatch this after the server acknowledges an individual upload.
+    data class Retry(val id: String) : SharedIntent
     data object OnlineUploadSucceeded : SharedIntent
 }
 
 sealed interface SharedEffect {
     data object NavigateToForm : SharedEffect
+    data class Retry(val id: String) : SharedEffect
     data object RequestBatchSync : SharedEffect
 }

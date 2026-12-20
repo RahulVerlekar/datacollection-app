@@ -1,6 +1,7 @@
 package com.rahulverlekar.datacollection.presentation.submissions.components
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,8 +24,10 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun SubmissionCard(row: SubmissionRow) {
-    Card(Modifier.fillMaxWidth()) {
+fun SubmissionCard(row: SubmissionRow, onFailure: () -> Unit = {}) {
+    val failed = row.status == SyncStatus.PENDING && row.error != null
+    val action = if (failed) Modifier.clickable(onClick = onFailure) else Modifier
+    Card(Modifier.fillMaxWidth().then(action)) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             row.photoPath?.let { path ->
                 AsyncImage(
@@ -43,7 +46,11 @@ fun SubmissionCard(row: SubmissionRow) {
                     SyncStatus.SYNCING -> R.string.syncing
                     SyncStatus.SYNCED -> R.string.synced
                 }
-                Text(stringResource(status), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    stringResource(if (failed) R.string.sync_failed_short else status),
+                    color = if (failed) MaterialTheme.colorScheme.error else LocalContentColor.current,
+                    style = MaterialTheme.typography.labelMedium
+                )
                 Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(row.time)),
                     style = MaterialTheme.typography.bodySmall)
             }

@@ -7,6 +7,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -53,6 +54,19 @@ fun SubmissionListScreen(
     onSharedIntent: (SharedIntent) -> Unit = {},
     onIntent: (ListIntent) -> Unit
 ) {
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    val failed = (state.entries as? UiState.Success)?.data?.find { it.id == selected && it.error != null }
+    if (failed != null) {
+        SyncErrorSheet(
+            failed,
+            online = shared.network == NetworkStatus.ONLINE,
+            onClose = { selected = null },
+            onRetry = {
+                selected = null
+                onSharedIntent(SharedIntent.Retry(failed.id))
+            }
+        )
+    }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(28.dp))
@@ -78,7 +92,9 @@ fun SubmissionListScreen(
                         contentPadding = PaddingValues(top = 20.dp, bottom = 100.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(entries.data) { SubmissionCard(it) }
+                        items(entries.data, key = { it.id }) { row ->
+                            SubmissionCard(row) { selected = row.id }
+                        }
                     }
                 }
             }
